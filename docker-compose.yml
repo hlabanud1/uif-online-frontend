@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  uif-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: uif-online-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_URL=http://localhost:8055/uif-online
+      - NEXT_PUBLIC_KEYCLOAK_URL=http://localhost:8180
+      - NEXT_PUBLIC_KEYCLOAK_REALM=uif-online-employer-portal
+      - NEXT_PUBLIC_KEYCLOAK_CLIENT_ID=uif-online-web
+    networks:
+      - uif-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  uif-network:
+    external: true
